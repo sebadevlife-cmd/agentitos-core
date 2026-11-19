@@ -3021,8 +3021,7 @@
       document.querySelector('[data-testid="transcript"] [data-is-streaming="true"]')
     );
 
-    const dot = badge.querySelector('.live-dot');
-    const label = badge.querySelector('.live-label');
+    // badge removed
 
     // Sincronizar también cualquier badge nativo en el header
     if (headerEl) {
@@ -6220,7 +6219,7 @@
       updateLiveModelBadge();
       sanitizeDomRakazo();
       checkAndTriggerBotAutoPresentation();
-      checkAgentResponseNotifications();
+      if (typeof checkAgentResponseNotifications === "function") checkAgentResponseNotifications();
       transformClassicChatAGUIWidgets();
       injectAdaptiveTableLayoutStyles();
       markTablesInBubbles();
