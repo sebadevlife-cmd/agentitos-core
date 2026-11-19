@@ -865,6 +865,23 @@
     });
   }
 
+  function formatBubbleText(raw) {
+    if (!raw) return '';
+    let text = String(raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    // Bold **text**
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // Italic *text*
+    text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    // Bullet points: lines starting with * or -
+    text = text.replace(/^[*-]\s+(.+)$/gm, '• $1');
+    // Newlines
+    text = text.replace(/\n/g, '<br/>');
+    return text;
+  }
+
   // Renderizar burbujas de mensaje
   function renderMessages(lead, shouldScroll = false) {
     const scroll = document.getElementById('agy-chat-messages-scroll');
@@ -892,7 +909,7 @@
       return `
         <div class="agy-msg-bubble ${bubbleClass}">
           <div style="font-size:10.5px; font-weight:700; margin-bottom:4px; opacity:0.85;">${senderLabel}</div>
-          <div>${m.text}</div>
+          <div>${formatBubbleText(m.text)}</div>
           <div class="agy-msg-meta">
             <span>${time}</span>
             ${m.sender !== 'lead' ? '<span>✓✓</span>' : ''}
