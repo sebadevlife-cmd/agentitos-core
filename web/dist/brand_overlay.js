@@ -7129,7 +7129,7 @@
   setInterval(handleMobileRoster, 500);
 })();
 /* ==========================================================
-   AGENT CONFIGURATION TABS INJECTOR (Restores [Computadora] [Rutinas] [Páginas] [Configuración])
+   AGENT CONFIGURATION TABS INJECTOR (Restores [Computadora] [Rutinas] [Pï¿½ginas] [Configuraciï¿½n])
    ========================================================== */
 (function() {
   function injectAgentConfigurationTabs() {
@@ -7141,7 +7141,7 @@
     if (botSettings.querySelector('.agy-agent-nav-tabs')) return;
 
     // Check if we are in main settings view or a subview (routines/pages full view)
-    const backBtn = botSettings.querySelector('button[aria-label="Back"], button[aria-label="Atrás"]');
+    const backBtn = botSettings.querySelector('button[aria-label="Back"], button[aria-label="Atrï¿½s"]');
     if (backBtn) return; // In a drill-down view, don't overlay top tabs
 
     // Find the profile header
@@ -7151,22 +7151,7 @@
     // Create the navigation tabs container
     const navBar = document.createElement('div');
     navBar.className = 'agy-agent-nav-tabs';
-    navBar.innerHTML = 
-      <div class="agy-tabs-list" role="tablist">
-        <button type="button" role="tab" class="agy-tab-btn active" data-tab="computer">
-          Computadora
-        </button>
-        <button type="button" role="tab" class="agy-tab-btn" data-tab="routines">
-          Rutinas
-        </button>
-        <button type="button" role="tab" class="agy-tab-btn" data-tab="pages">
-          Páginas
-        </button>
-        <button type="button" role="tab" class="agy-tab-btn" data-tab="settings">
-          Configuración
-        </button>
-      </div>
-    ;
+    navBar.innerHTML = "<div class=\"agy-tabs-list\" role=\"tablist\"><button type=\"button\" role=\"tab\" class=\"agy-tab-btn active\" data-tab=\"computer\">Computadora</button><button type=\"button\" role=\"tab\" class=\"agy-tab-btn\" data-tab=\"routines\">Rutinas</button><button type=\"button\" role=\"tab\" class=\"agy-tab-btn\" data-tab=\"pages\">PÃ¡ginas</button><button type=\"button\" role=\"tab\" class=\"agy-tab-btn\" data-tab=\"settings\">ConfiguraciÃ³n</button></div>";
 
     // Insert tabs right after the profile header (or before the sections list)
     profileHeader.insertAdjacentElement('afterend', navBar);
