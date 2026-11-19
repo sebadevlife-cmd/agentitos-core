@@ -1,0 +1,5 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# 03:30 AM CET (02:30 UTC): Auto-Learner & Skill Evolver multi-tenant
+30 2 * * * root /usr/bin/python3 /data/self_improve/nightly_sentinel_learner.py >> /var/log/agentitos-nightly.log 2>&1

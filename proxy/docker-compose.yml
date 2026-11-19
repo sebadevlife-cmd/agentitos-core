@@ -1,0 +1,33 @@
+services:
+  llm-proxy:
+    image: node:20-alpine
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - /data/proxy:/app
+    ports:
+      - "127.0.0.1:4000:4000"
+    command: [node, server.js]
+    networks:
+      - coolify
+      - agentitos_agentitos_net
+      - smartprotection_smart_net
+      - ised_ised_net
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=coolify'
+      - 'traefik.http.routers.llmproxy-https.rule=Host(`proxy.agentitosai.com`)'
+      - 'traefik.http.routers.llmproxy-https.entrypoints=https'
+      - 'traefik.http.routers.llmproxy-https.tls=true'
+      - 'traefik.http.routers.llmproxy-https.tls.certresolver=letsencrypt'
+      - 'traefik.http.services.llmproxy-service.loadbalancer.server.port=4000'
+
+networks:
+  coolify:
+    external: true
+  agentitos_agentitos_net:
+    external: true
+  smartprotection_smart_net:
+    external: true
+  ised_ised_net:
+    external: true

@@ -1,0 +1,1 @@
+{"messages": [{"role": "user", "content": "Necesito auditar la seguridad y el código del repositorio git y revisar si hay vulnerabilidades SAST"}], "model": "gemini-2.5-flash", "stream": false}

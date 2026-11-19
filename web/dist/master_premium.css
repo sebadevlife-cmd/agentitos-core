@@ -1,0 +1,265 @@
+/* ==============================================================================
+   AGENTITOS MASTER PREMIUM THEME & REFINED SOBRIETY (v109)
+   - Strict Desktop & Mobile Responsive Separation
+   - Clean Floating Actions & Unobtrusive Mobile Composer
+   ============================================================================== */
+
+:root {
+  --primary: #f8fafc !important;
+  --chat-user: #1e293b !important;
+  --chat-user-foreground: #f8fafc !important;
+}
+
+/* 1. USER MESSAGE BUBBLE: Deep obsidian sapphire with fine hairline border */
+[data-testid="message-user-bubble"],
+div[data-testid="message-user-bubble"],
+.bg-chat-user,
+div.bg-chat-user {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+  border-radius: 18px !important;
+  font-size: 14.5px !important;
+  line-height: 1.55 !important;
+}
+
+/* 2. HEADER: HARMONIZED & COHESIVE CLUSTER */
+header,
+.chat-header,
+[data-testid="chat-header"],
+.agy-frosted-chat-header,
+div:has(> [data-testid="bot-settings-trigger"]) {
+  background: rgba(10, 11, 16, 0.88) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-testid="bot-settings-trigger"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.2s ease !important;
+}
+[data-testid="bot-settings-trigger"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+#agy-agent-guide-btn,
+.agy-agent-guide-btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+
+#agy-live-model-badge {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #94a3b8 !important;
+  font-weight: 500 !important;
+}
+
+#agy-task-board-toggle-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  font-weight: 700 !important;
+}
+html[data-theme="light"] #agy-task-board-toggle-btn,
+html.light #agy-task-board-toggle-btn {
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+html[data-theme="light"] #agy-task-header-counter,
+html.light #agy-task-header-counter {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+#agy-task-header-counter {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+  font-size: 10px !important;
+  box-shadow: none !important;
+}
+.agy-task-urgent-dot {
+  background: #cbd5e1 !important;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.4) !important;
+  animation: none !important;
+}
+
+/* 3. SHIMMER & STATUS PILL */
+.agy-live-op-bar {
+  margin: 0 auto 6px auto !important;
+}
+.agy-live-op-pill {
+  background: rgba(18, 19, 26, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #94a3b8 !important;
+}
+.agy-live-op-avatar {
+  background: #38bdf8 !important;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.4) !important;
+}
+
+/* 4. COMPOSER & MICROPHONE */
+[data-testid="composer-bar"] {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(18, 19, 26, 0.95) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+button[aria-label*="audio" i],
+button[aria-label*="voz" i],
+button[aria-label*="voice" i],
+.classic-stt-mic-btn:not(.recording),
+button:has(> svg.lucide-mic) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #94a3b8 !important;
+  box-shadow: none !important;
+}
+
+/* 5. SIDEBAR FOOTER */
+[data-testid="sidebar-footer"] {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 50 !important;
+  background: #0a0b10 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 10px 12px 14px 12px !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+#sidebar-soporte-it-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+  font-weight: 500 !important;
+  font-size: 11.5px !important;
+  box-shadow: none !important;
+}
+
+/* 6. DESKTOP FLOATING ACTIONS (> 768px) */
+@media (min-width: 769px) {
+  #tc-floating-dock-container {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    z-index: 999998 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+  }
+
+  .tc-floating-report-btn,
+  #tc-floating-report-btn {
+    background: rgba(18, 19, 26, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .tc-floating-dock-btn,
+  #tc-floating-dock-btn {
+    background: rgba(18, 19, 26, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(139, 92, 246, 0.25) !important;
+    color: #cbd5e1 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+  }
+}
+
+/* 7. MOBILE RESPONSIVE SUITE (<= 768px): ZERO OVERLAPPING & CLEAN TOUCH TARGETS */
+@media (max-width: 768px) {
+  /* Complete cleanup of the invasive floating FAB that covers the composer */
+  #tc-floating-dock-container,
+  .tc-floating-dock-container,
+  #tc-mobile-fab-toggle,
+  .tc-mobile-fab-toggle {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  /* Chat transcript: add generous bottom padding so last message scrolls comfortably above composer */
+  [data-testid="transcript"],
+  .rk-scroll.isolate {
+    padding-bottom: 110px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* User bubble max width on mobile */
+  [data-testid="message-user-bubble"],
+  div[data-testid="message-user-bubble"] {
+    max-width: 90% !important;
+    font-size: 14px !important;
+    padding: 10px 14px !important;
+  }
+
+  /* Fixed, clean mobile composer docked at bottom without floating overlaps */
+  .pointer-events-none.relative.z-30.-mt-7 {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin-top: 0 !important;
+    padding: 8px 12px 14px 12px !important;
+    background: linear-gradient(180deg, rgba(10, 11, 16, 0) 0%, rgba(10, 11, 16, 0.95) 30%, #0a0b10 100%) !important;
+    z-index: 45 !important;
+    pointer-events: none !important;
+  }
+
+  fieldset[aria-label],
+  fieldset:has([data-testid="composer-bar"]),
+  form fieldset {
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    pointer-events: auto !important;
+  }
+
+  [data-testid="composer-bar"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 20px !important;
+    background: rgba(18, 19, 26, 0.96) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  /* Native scroll-to-bottom arrow button: elevate above fixed composer */
+  button[aria-label*="abajo" i],
+  button[aria-label*="bottom" i],
+  button:has(> svg.lucide-arrow-down) {
+    bottom: 84px !important;
+    z-index: 40 !important;
+    background: rgba(18, 19, 26, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Header compact arrangement on mobile */
+  [data-testid="bot-settings-trigger"] {
+    max-width: 150px !important;
+  }
+}

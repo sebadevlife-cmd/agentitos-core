@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.id_rsa
+*.id_ed25519
+secrets/
+
+# Database dumps and large binaries
+*.tar.gz
+*.dump
+*.sql.gz
+*.sqlite
+
+# Node & Python artifacts
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.pnpm-store/
+.npm/
+
+# Logs & temp
+*.log
+logs/
+tmp/
+temp/
+.DS_Store
+Thumbs.db

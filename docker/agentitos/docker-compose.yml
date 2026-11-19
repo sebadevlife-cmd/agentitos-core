@@ -1,0 +1,176 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rakazo_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: rakazo
+    volumes:
+    - agentitos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U rakazo_app -d rakazo
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - agentitos_net
+  supervisor:
+    image: ghcr.io/elie222/rakazo/app:edge
+    restart: unless-stopped
+    command:
+    - pnpm
+    - --filter
+    - '@rakazo/sandbox-supervisor'
+    - start
+    environment:
+      PORT: 7091
+      DOCKER_SOCKET: /var/run/docker.sock
+      SANDBOX_SUPERVISOR_TOKEN: ${SANDBOX_SUPERVISOR_TOKEN}
+      SUPERVISOR_HOST: 0.0.0.0
+      SUPERVISOR_PORT: '7091'
+      RAKAZO_COMPUTER_IMAGE: 'ghcr.io/elie222/rakazo/computer:edge'
+      SANDBOX_COMPUTER_EGRESS: open
+      SANDBOX_SCREEN_NETWORK: isolated
+      DATA_DIR: /data
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - agentitos_appdata:/data
+    networks:
+    - agentitos_net
+    user: root
+    init: true
+  api:
+    image: ghcr.io/elie222/rakazo/app:edge
+    restart: unless-stopped
+    working_dir: /app/apps/api
+    command:
+    - node
+    - --enable-source-maps
+    - dist/index.js
+    environment:
+      PI_DEFAULT_PROVIDER: local
+      PI_DEFAULT_MODEL: mercury-3
+      PI_DEFAULT_CREDENTIALS: host
+      RAKAZO_LOCAL_MODELS: 'cursor/claude-haiku-4-5,cursor-haiku,mercury-3,mercury-2,gemini-3.5-flash,gemini-3.8-flash,gemini-flash-lite-latest,gemini-2.5-flash,glm-5.3,glm-5.3-flash,glm-coding-lite,freellmapi-auto,openrouter-free,qwen2.5vl:7b,qwen3:8b,devstral:latest'
+      RAKAZO_LOCAL_VISION_MODELS: 'cursor/claude-haiku-4-5,cursor-haiku,mercury-3,gemini-3.5-flash,gemini-2.5-flash,glm-5.3,qwen2.5vl:7b'
+      RAKAZO_LOCAL_MODELS_URL: http://llm-proxy:4000/v1
+      RAKAZO_LOCAL_CONTEXT_WINDOW: 262144
+      RAKAZO_LOCAL_MAX_TOKENS: 16384
+      MODEL_CONNECT_TIMEOUT_MS: '120000'
+      NODE_ENV: production
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_PASSWORD}@postgres:5432/rakazo
+      DATA_DIR: /data
+      API_HOST: 0.0.0.0
+      API_URL: https://app.agentitosai.com
+      SUPERVISOR_URL: http://supervisor:7091
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      BETTER_AUTH_URL: https://app.agentitosai.com
+      WEB_ORIGIN: https://app.agentitosai.com
+      BETTER_AUTH_TRUSTED_ORIGINS: https://app.agentitosai.com
+      SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET}
+      SANDBOX_PROVIDER: docker
+      SANDBOX_SUPERVISOR_URL: http://supervisor:7091
+      SANDBOX_SUPERVISOR_TOKEN: ${SANDBOX_SUPERVISOR_TOKEN}
+    volumes:
+    - agentitos_appdata:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      supervisor:
+        condition: service_started
+    networks:
+    - agentitos_net
+  worker:
+    image: ghcr.io/elie222/rakazo/app:edge
+    restart: unless-stopped
+    working_dir: /app/apps/worker
+    command:
+    - node
+    - --enable-source-maps
+    - dist/index.js
+    environment:
+      PI_DEFAULT_PROVIDER: local
+      PI_DEFAULT_MODEL: mercury-3
+      PI_DEFAULT_CREDENTIALS: host
+      RAKAZO_LOCAL_MODELS: 'cursor/claude-haiku-4-5,cursor-haiku,mercury-3,mercury-2,gemini-3.5-flash,gemini-3.8-flash,gemini-flash-lite-latest,gemini-2.5-flash,glm-5.3,glm-5.3-flash,glm-coding-lite,freellmapi-auto,openrouter-free,qwen2.5vl:7b,qwen3:8b,devstral:latest'
+      RAKAZO_LOCAL_VISION_MODELS: 'cursor/claude-haiku-4-5,cursor-haiku,mercury-3,gemini-3.5-flash,gemini-2.5-flash,glm-5.3,qwen2.5vl:7b'
+      RAKAZO_LOCAL_MODELS_URL: http://llm-proxy:4000/v1
+      RAKAZO_LOCAL_CONTEXT_WINDOW: 262144
+      RAKAZO_LOCAL_MAX_TOKENS: 16384
+      MODEL_CONNECT_TIMEOUT_MS: '120000'
+      NODE_ENV: production
+      DATABASE_URL: postgres://rakazo_app:${POSTGRES_PASSWORD}@postgres:5432/rakazo
+      DATA_DIR: /data
+      API_URL: https://app.agentitosai.com
+      SUPERVISOR_URL: http://supervisor:7091
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET}
+      SANDBOX_PROVIDER: docker
+      SANDBOX_SUPERVISOR_URL: http://supervisor:7091
+      SANDBOX_SUPERVISOR_TOKEN: ${SANDBOX_SUPERVISOR_TOKEN}
+    volumes:
+    - agentitos_appdata:/data
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+    - agentitos_net
+  web:
+    image: ghcr.io/elie222/rakazo/app:edge
+    restart: unless-stopped
+    working_dir: /app/apps/web
+    command:
+    - node_modules/.bin/vite
+    - preview
+    - --host
+    - 0.0.0.0
+    - --port
+    - '5173'
+    environment:
+      NODE_ENV: production
+      API_PROXY_TARGET: http://api:3100
+      RAKAZO_HOST: app.agentitosai.com
+      RAKAZO_ALLOWED_HOSTS: .agentitosai.com,app.agentitosai.com,localhost,127.0.0.1
+      RAKAZO_CSP_CONNECT_SRC: https://proxy.agentitosai.com
+      SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET}
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+    - agentitos_net
+    - coolify
+    labels:
+    - traefik.enable=true
+    - traefik.docker.network=coolify
+    - traefik.http.routers.agentitos-http.rule=Host(`app.agentitosai.com`)
+    - traefik.http.routers.agentitos-http.entrypoints=http
+    - traefik.http.routers.agentitos-http.middlewares=redirect-to-https@docker
+    - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
+    - traefik.http.routers.agentitos-https.rule=Host(`app.agentitosai.com`)
+    - traefik.http.routers.agentitos-https.entrypoints=https
+    - traefik.http.routers.agentitos-https.tls=true
+    - traefik.http.routers.agentitos-https.tls.certresolver=letsencrypt
+    - traefik.http.services.agentitos-service.loadbalancer.server.port=5173
+  mock-apps:
+    image: node:20-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command:
+    - node
+    - server.js
+    volumes:
+    - /data/mock-apps:/app
+    networks:
+    - agentitos_net
+volumes:
+  agentitos_pgdata: null
+  agentitos_appdata: null
+networks:
+  agentitos_net: null
+  coolify:
+    external: true
