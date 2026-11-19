@@ -494,6 +494,63 @@ app.post('/api/v1/inbox/leads/:phone/toggle-bot', (req, res) => {
   res.json({ success: true, phone, botActive: lead.botActive, status: lead.status });
 });
 
+/**
+ * Simulate Incoming Lead Message (For Testing & Demo)
+ */
+app.post('/api/v1/inbox/leads/:phone/simulate-lead', async (req, res) => {
+  const phone = cleanPhone(req.params.phone);
+  const { text } = req.body;
+  if (!text || !text.trim()) {
+    return res.status(400).json({ error: 'Texto requerido' });
+  }
+
+  let lead = leadsDb[phone];
+  if (!lead) return res.status(404).json({ error: 'Lead no encontrado' });
+
+  const leadMsg = {
+    id: 'msg_sim_' + Date.now(),
+    sender: 'lead',
+    text: text.trim(),
+    timestamp: new Date().toISOString()
+  };
+  lead.messages.push(leadMsg);
+  lead.updatedAt = new Date().toISOString();
+
+  let botReplyMsg = null;
+  if (lead.botActive !== false) {
+    lead.status = 'conversando';
+    leadsDb[phone] = lead;
+    saveLeads();
+
+    const botResponse = await queryAgentitosBot(lead, text.trim());
+    let cleanedReply = botResponse;
+    if (cleanedReply.includes('[LEAD_CALIENTE]')) {
+      lead.status = 'calificado';
+      cleanedReply = cleanedReply.replace('[LEAD_CALIENTE]', '').trim();
+    }
+
+    botReplyMsg = {
+      id: 'msg_bot_' + Date.now(),
+      sender: 'bot',
+      text: cleanedReply,
+      timestamp: new Date().toISOString(),
+      status: 'delivered'
+    };
+    lead.messages.push(botReplyMsg);
+  }
+
+  leadsDb[phone] = lead;
+  saveLeads();
+
+  res.json({
+    success: true,
+    leadMessage: leadMsg,
+    botReply: botReplyMsg,
+    botActive: lead.botActive,
+    status: lead.status
+  });
+});
+
 // Start Server
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[WhatsApp Gateway] Agentitos Native WhatsApp & Leads Server running on port ${PORT}`);
