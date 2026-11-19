@@ -166,6 +166,7 @@ async function queryAgentitosBot(lead, incomingUserText) {
   try {
     // If running in docker network with proxy or direct API
     const proxyUrl = process.env.PROXY_URL || 'http://proxy-llm-proxy-1:4000/v1/chat/completions';
+    const modelName = process.env.BOT_MODEL || 'gemini-flash-lite-latest';
     const prompt = `Eres la asesora académica oficial de ISED (Instituto Superior de Estudios). 
 Estás conversando por WhatsApp con un alumno potencial que completó un formulario en la web.
 Datos del alumno:
@@ -183,7 +184,7 @@ Instrucciones:
 4. Tu respuesta debe ir directa al alumno.`;
 
     const payload = JSON.stringify({
-      model: 'mercury-3',
+      model: modelName,
       messages: [
         { role: 'system', content: prompt },
         { role: 'user', content: incomingUserText }

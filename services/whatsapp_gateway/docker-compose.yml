@@ -3,9 +3,10 @@ version: '3.8'
 services:
   whatsapp-gateway:
     image: node:20-alpine
+    container_name: whatsapp-gateway
     restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm install && node server.js"
+    working_dir: /data/whatsapp-gateway
+    command: node server.js
     environment:
       PORT: 4100
       META_WA_TOKEN: ${META_WA_TOKEN:-}
@@ -13,19 +14,29 @@ services:
       META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
       META_DEFAULT_TEMPLATE: ${META_DEFAULT_TEMPLATE:-ised_lead_bienvenida}
       PROXY_URL: http://proxy-llm-proxy-1:4000/v1/chat/completions
+      BOT_MODEL: gemini-flash-lite-latest
     volumes:
-      - .:/app
+      - /data/whatsapp-gateway:/data/whatsapp-gateway
     networks:
       - coolify
-      - agentitos_net
-      - ised_net
+      - agentitos_agentitos_net
+      - ised_ised_net
     ports:
       - "127.0.0.1:4100:4100"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      - "traefik.http.routers.whatsapp-gw.entrypoints=https"
+      - "traefik.http.routers.whatsapp-gw.priority=100"
+      - "traefik.http.routers.whatsapp-gw.rule=(Host(`app.agentitosai.com`) || Host(`ised.agentitosai.com`)) && (PathPrefix(`/api/v1/whatsapp`) || PathPrefix(`/api/v1/leads`) || PathPrefix(`/api/v1/inbox`))"
+      - "traefik.http.routers.whatsapp-gw.tls=true"
+      - "traefik.http.routers.whatsapp-gw.tls.certresolver=letsencrypt"
+      - "traefik.http.services.whatsapp-gw.loadbalancer.server.port=4100"
 
 networks:
   coolify:
     external: true
-  agentitos_net:
+  agentitos_agentitos_net:
     external: true
-  ised_net:
+  ised_ised_net:
     external: true
