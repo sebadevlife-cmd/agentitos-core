@@ -1,0 +1,73 @@
+{
+  "34612345678": {
+    "id": "lead_demo_01",
+    "phone": "34612345678",
+    "name": "Elena Martínez",
+    "email": "elena.martinez@gmail.com",
+    "course": "Técnico en Veterinaria",
+    "notes": "Interesada en turno de tardes presencial en Madrid.",
+    "source": "Web ISED Formulario Landing",
+    "status": "conversando",
+    "botActive": true,
+    "createdAt": "2026-11-19T10:15:00.000Z",
+    "updatedAt": "2026-11-19T10:18:00.000Z",
+    "messages": [
+      {
+        "id": "msg_01",
+        "sender": "bot_template",
+        "text": "¡Hola Elena! Gracias por solicitar información sobre el curso de Técnico en Veterinaria en ISED. Soy Lucía, tu asesora académica. ¿Prefieres que te resolvamos las dudas por aquí o te llamamos por teléfono?",
+        "timestamp": "2026-11-19T10:15:05.000Z",
+        "status": "delivered"
+      },
+      {
+        "id": "msg_02",
+        "sender": "lead",
+        "text": "Hola Lucía, prefiero por aquí que ahora estoy en el trabajo. ¿Las prácticas son garantizadas en clínicas veterinarias?",
+        "timestamp": "2026-11-19T10:16:30.000Z"
+      },
+      {
+        "id": "msg_03",
+        "sender": "bot",
+        "text": "¡Hola Elena! Sí, exactamente. En ISED incluimos prácticas profesionales garantizadas por convenio en centros y clínicas veterinarias colaboradoras de tu zona, para que adquieras experiencia real antes de titularte. ¿En qué ciudad te gustaría hacerlas?",
+        "timestamp": "2026-11-19T10:16:45.000Z",
+        "status": "delivered"
+      }
+    ]
+  },
+  "34698765432": {
+    "id": "lead_demo_02",
+    "phone": "34698765432",
+    "name": "Carlos Navarro",
+    "email": "carlos.navarro@outlook.es",
+    "course": "Quiromasaje y Terapias Manuales",
+    "notes": "Pide hablar directamente con el equipo de admisiones.",
+    "source": "Web ISED Formulario",
+    "status": "bot_paused",
+    "botActive": false,
+    "createdAt": "2026-11-19T11:00:00.000Z",
+    "updatedAt": "2026-11-19T11:05:00.000Z",
+    "messages": [
+      {
+        "id": "msg_04",
+        "sender": "bot_template",
+        "text": "¡Hola Carlos! Gracias por tu interés en Quiromasaje en ISED. ¿En qué podemos ayudarte hoy?",
+        "timestamp": "2026-11-19T11:00:10.000Z",
+        "status": "delivered"
+      },
+      {
+        "id": "msg_05",
+        "sender": "lead",
+        "text": "Buenas, me gustaría saber si puedo pagar a plazos y cuándo empieza el próximo grupo.",
+        "timestamp": "2026-11-19T11:02:15.000Z"
+      },
+      {
+        "id": "msg_06",
+        "sender": "human",
+        "operator": "Laura Ollo",
+        "text": "Hola Carlos, soy Laura de admisiones. Sí, disponemos de pago fraccionado en hasta 12 meses sin intereses. El próximo inicio es el 1 de diciembre. ¿Te llamo en 10 minutos y te aparto la plaza?",
+        "timestamp": "2026-11-19T11:04:50.000Z",
+        "status": "delivered"
+      }
+    ]
+  }
+}
