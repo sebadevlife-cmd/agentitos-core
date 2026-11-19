@@ -4,10 +4,30 @@
    - Clean Floating Actions & Unobtrusive Mobile Composer
    ============================================================================== */
 
-:root {
+html[data-theme="dark"],
+:root[data-theme="dark"] {
   --primary: #f8fafc !important;
   --chat-user: #1e293b !important;
   --chat-user-foreground: #f8fafc !important;
+}
+
+/* Auth & Form Submit Button Visibility Fix */
+form button[type="submit"][data-slot="button"],
+form button[type="submit"].bg-primary,
+html[data-theme="light"] form button[type="submit"] {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  transition: all 0.15s ease !important;
+}
+
+form button[type="submit"][data-slot="button"]:hover,
+form button[type="submit"].bg-primary:hover,
+html[data-theme="light"] form button[type="submit"]:hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
 }
 
 /* 1. USER MESSAGE BUBBLE: Deep obsidian sapphire with fine hairline border */
