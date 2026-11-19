@@ -7128,3 +7128,97 @@
 
   setInterval(handleMobileRoster, 500);
 })();
+/* ==========================================================
+   AGENT CONFIGURATION TABS INJECTOR (Restores [Computadora] [Rutinas] [Páginas] [Configuración])
+   ========================================================== */
+(function() {
+  function injectAgentConfigurationTabs() {
+    // Only apply when a bot panel is open on the right
+    const botSettings = document.querySelector('[data-testid="bot-settings"]');
+    if (!botSettings) return;
+
+    // Check if the tabs bar is already injected
+    if (botSettings.querySelector('.agy-agent-nav-tabs')) return;
+
+    // Check if we are in main settings view or a subview (routines/pages full view)
+    const backBtn = botSettings.querySelector('button[aria-label="Back"], button[aria-label="Atrás"]');
+    if (backBtn) return; // In a drill-down view, don't overlay top tabs
+
+    // Find the profile header
+    const profileHeader = botSettings.querySelector('[data-testid="bot-profile-header"]');
+    if (!profileHeader) return;
+
+    // Create the navigation tabs container
+    const navBar = document.createElement('div');
+    navBar.className = 'agy-agent-nav-tabs';
+    navBar.innerHTML = 
+      <div class="agy-tabs-list" role="tablist">
+        <button type="button" role="tab" class="agy-tab-btn active" data-tab="computer">
+          Computadora
+        </button>
+        <button type="button" role="tab" class="agy-tab-btn" data-tab="routines">
+          Rutinas
+        </button>
+        <button type="button" role="tab" class="agy-tab-btn" data-tab="pages">
+          Páginas
+        </button>
+        <button type="button" role="tab" class="agy-tab-btn" data-tab="settings">
+          Configuración
+        </button>
+      </div>
+    ;
+
+    // Insert tabs right after the profile header (or before the sections list)
+    profileHeader.insertAdjacentElement('afterend', navBar);
+
+    // Tab click handler
+    navBar.querySelectorAll('.agy-tab-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tab = btn.getAttribute('data-tab');
+
+        // Update active state
+        navBar.querySelectorAll('.agy-tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Find relevant sections in the panel
+        const computerSection = botSettings.querySelector('[data-testid="computer-preview"]')?.closest('section');
+        const routinesSection = botSettings.querySelector('[data-testid="routine-create-button"]')?.closest('section') ||
+                                botSettings.querySelector('section:has([data-testid="routine-create-button"])');
+        const pagesSection = botSettings.querySelector('[data-testid="bot-pages"]');
+        const settingsAdvanced = botSettings.querySelector('[data-testid="bot-settings-advanced"]');
+
+        if (tab === 'computer') {
+          if (computerSection) {
+            computerSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (tab === 'routines') {
+          if (routinesSection) {
+            routinesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+            // If routines preview button is there, click it or scroll
+            const rBtn = botSettings.querySelector('button:has(svg.rtl\\:rotate-180)');
+            if (rBtn) rBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (tab === 'pages') {
+          if (pagesSection) {
+            pagesSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (tab === 'settings') {
+          if (settingsAdvanced) {
+            // Expand accordion if collapsed
+            const accordionBtn = settingsAdvanced.querySelector('button[aria-expanded]');
+            if (accordionBtn && accordionBtn.getAttribute('aria-expanded') === 'false') {
+              accordionBtn.click();
+            }
+            setTimeout(() => {
+              settingsAdvanced.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+          }
+        }
+      });
+    });
+  }
+
+  setInterval(injectAgentConfigurationTabs, 600);
+})();

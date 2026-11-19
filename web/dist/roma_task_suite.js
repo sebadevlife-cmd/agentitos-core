@@ -1659,6 +1659,18 @@ function ensureTaskDrawerRendered() {
         }
       }, true);
     }
+
+    // Si el usuario enfoca o escribe en el textarea después de haber finalizado una respuesta previa,
+    // asegurarse de que no quede ninguna barra o etiqueta "Procesando..." colgada
+    if (textarea && !textarea.dataset.hasDismissListener) {
+      textarea.dataset.hasDismissListener = 'true';
+      textarea.addEventListener('focus', () => {
+        const stopBtn = document.querySelector('button[aria-label*="Stop" i], button[aria-label*="Detener" i]');
+        if (!stopBtn || stopBtn.disabled || stopBtn.offsetParent === null) {
+          stopLiveOperationShimmer();
+        }
+      });
+    }
   }
 
   // ─── DYNAMIC ACTION VERB REFLECTION ENGINE ───
@@ -1883,13 +1895,36 @@ function ensureTaskDrawerRendered() {
 
   // Monitoreo continuo del estado de generación / streaming del agente
   function monitorAgentWorkingState() {
-    const isWorking = Boolean(
-      document.querySelector('button[aria-label*="Stop" i], button[aria-label*="Detener" i], button[data-testid="composer-stop"]') ||
+    // 1. Verificación estricta de botón de Stop (debe estar en el DOM, visible y no deshabilitado)
+    let hasActiveStop = false;
+    const stopCandidates = document.querySelectorAll('button[aria-label*="Stop" i], button[aria-label*="Detener" i], button[data-testid="composer-stop"]');
+    for (const btn of stopCandidates) {
+      if (!btn.disabled && btn.offsetParent !== null) {
+        const style = window.getComputedStyle(btn);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0') {
+          hasActiveStop = true;
+          break;
+        }
+      }
+    }
+
+    // 2. Verificación de streaming activo en la transcripción
+    const hasStreamingBubble = Boolean(
       document.querySelector('[data-testid="transcript"] [data-is-streaming="true"]') ||
+      document.querySelector('[data-testid="transcript"] [data-streaming="true"]') ||
       document.querySelector('[data-testid="transcript"] svg.animate-spin')
     );
 
-    if (isWorking) {
+    // 3. Verificación de si el botón de Send ya está activo/visible y no deshabilitado
+    const sendBtn = document.querySelector('[data-testid="composer-send-button"], button[type="submit"], button[aria-label*="Send" i], button[aria-label*="Enviar" i]');
+    const isSendReady = Boolean(sendBtn && !sendBtn.disabled && sendBtn.offsetParent !== null);
+
+    const isWorking = (hasActiveStop || hasStreamingBubble) && (!isSendReady || hasActiveStop);
+
+    // Failsafe watchdog: ninguna animación/etiqueta puede quedarse activa más de 12 segundos
+    const isOverdue = isOpActive && (Date.now() - opStartTime > 12000);
+
+    if (isWorking && !isOverdue) {
       if (!isOpActive) {
         startLiveOperationShimmer(lastCapturedPrompt || '');
       } else {
@@ -1902,7 +1937,7 @@ function ensureTaskDrawerRendered() {
         }
       }
     } else {
-      if (isOpActive && (Date.now() - opStartTime > 1400)) {
+      if (isOpActive && (Date.now() - opStartTime > 800 || isOverdue || isSendReady)) {
         stopLiveOperationShimmer();
       }
     }
