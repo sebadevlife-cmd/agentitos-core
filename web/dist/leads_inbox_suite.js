@@ -912,32 +912,39 @@
 
   // Inyectar Botón en Header de Agentitos
   function injectLeadsHeaderButton() {
-    if (document.getElementById('agy-leads-header-btn')) return;
-
-    // Buscar botón existente en la barra superior
-    const guideBtn = document.getElementById('agy-agent-guide-btn');
     const taskBtn = document.getElementById('agy-task-board-toggle-btn');
-    const targetParent = guideBtn?.parentNode || taskBtn?.parentNode;
+    const guideBtn = document.getElementById('agy-agent-guide-btn');
+    const botSettingsTrigger = document.querySelector('[data-testid="bot-settings-trigger"]');
+    const anchor = taskBtn || guideBtn || botSettingsTrigger;
 
-    if (!targetParent) return;
+    if (!anchor || !anchor.parentElement) return;
 
-    const btn = document.createElement('button');
-    btn.id = 'agy-leads-header-btn';
-    btn.type = 'button';
-    btn.title = 'Bandeja de Leads y WhatsApp en Vivo';
-    btn.innerHTML = `
-      <span>💬</span>
-      <span class="label">Leads WhatsApp</span>
-      <span class="badge" id="agy-leads-badge-count">2</span>
-    `;
+    let btn = document.getElementById('agy-leads-header-btn');
+    if (btn && btn.isConnected && btn.parentElement === anchor.parentElement) {
+      return;
+    }
 
-    btn.addEventListener('click', openLeadsInboxModal);
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'agy-leads-header-btn';
+      btn.type = 'button';
+      btn.className = 'app-no-drag';
+      btn.title = 'Bandeja de Leads y WhatsApp en Vivo (ISED)';
+      btn.innerHTML = `
+        <span>💬</span>
+        <span class="label">Leads WhatsApp</span>
+        <span class="badge" id="agy-leads-badge-count">3</span>
+      `;
 
-    // Insertar en barra superior
-    if (taskBtn) {
-      taskBtn.parentNode.insertBefore(btn, taskBtn.nextSibling);
-    } else {
-      targetParent.appendChild(btn);
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openLeadsInboxModal();
+      });
+    }
+
+    if (btn.parentElement !== anchor.parentElement || btn.previousElementSibling !== anchor) {
+      anchor.insertAdjacentElement('afterend', btn);
     }
   }
 
