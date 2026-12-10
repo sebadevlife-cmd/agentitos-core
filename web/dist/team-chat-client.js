@@ -2616,6 +2616,9 @@
   const state = {
     tenant: initialTenant,
     currentUser: initialUser,
+    // Kept separate from the message and channel history. A host app can set
+    // this through TeamChatClient.setSelectedProject(project).
+    selectedProject: (typeof global !== 'undefined' && global.AGENTITOS_SELECTED_PROJECT) || null,
     activeTab: 'team', // 'agent' | 'team'
     activeChannelId: 'ch_general',
     botMuted: false, // Default: Active and participating in meetings
@@ -3232,6 +3235,11 @@
         userRole: state.currentUser.role,
         content,
         privacy,
+        selectedProject: state.selectedProject,
+        conversationContext: (state.messages[channelId] || []).slice(-10).map((m) => ({
+          role: m.isBot ? 'assistant' : 'user',
+          content: String(m.content || '').slice(0, 4000)
+        })),
         botMuted: Boolean(state.botMuted),
         createdAt: new Date().toISOString(),
       };
@@ -5633,6 +5641,7 @@
       if (!footer) return;
 
       footer.innerHTML = `
+        <div id="tc-context-indicator" style="font-size:11px; color:#94a3b8; padding:4px 2px 6px;" aria-live="polite"></div>
         <!-- Quick Action Tags -->
         <div class="tc-quick-tags">
           <button id="tc-tag-bot-toggle" class="tc-quick-tag-btn ${!state.botMuted ? 'tc-tag-active-accent' : ''}" title="Alternar participación del bot en la reunión">
@@ -5692,6 +5701,7 @@
       const input = document.getElementById('tc-message-input');
       const sendBtn = document.getElementById('tc-send-btn');
       const micBtn = document.getElementById('tc-mic-btn');
+      this.updateContextIndicator('');
 
       if (micBtn && input) {
         let recognition = null;
@@ -5784,6 +5794,7 @@
           input.style.height = 'auto';
           input.style.height = Math.min(input.scrollHeight, 120) + 'px';
           TeamChatService.sendTyping(state.activeChannelId);
+          this.updateContextIndicator(input.value);
 
           // Slash command autocompletion
           const ac = document.getElementById('tc-slash-autocomplete');
@@ -5884,6 +5895,22 @@
           this.showToast(state.confidentialActive ? '🔒 Modo Confidencial Activado' : 'Modo Normal');
         };
       }
+    },
+
+    updateContextIndicator(message) {
+      const el = document.getElementById('tc-context-indicator');
+      if (!el) return;
+      const project = state.selectedProject;
+      const preview = this.getContextDecisionPreview(message);
+      const projectLabel = project && (project.name || project.title);
+      if (!projectLabel) {
+        el.textContent = 'Contexto: mensaje actual + historial de esta sala';
+        return;
+      }
+      el.textContent = preview.selectedProjectUsed
+        ? `Proyecto: ${projectLabel} · se aplicará junto con el mensaje actual`
+        : `Proyecto seleccionado: ${projectLabel} · se ignorará si el mensaje trata otro tema`;
+      el.style.color = preview.selectedProjectUsed ? '#86efac' : '#fbbf24';
     },
 
     handleSend() {
@@ -8334,6 +8361,33 @@ renderStudioGraphics() {
         }
       } catch (e) {}
       TeamChatService.loadChannels();
+    },
+
+    setSelectedProject(project) {
+      state.selectedProject = project && typeof project === 'object'
+        ? {
+            id: String(project.id || '').slice(0, 120),
+            name: String(project.name || project.title || '').slice(0, 200),
+            description: String(project.description || '').slice(0, 1000),
+            context: String(project.context || '').slice(0, 1000)
+          }
+        : null;
+      return state.selectedProject;
+    },
+
+    getContextDecisionPreview(message) {
+      const currentMessage = String(message || '').trim().toLocaleLowerCase('es');
+      const projectName = String(state.selectedProject && (state.selectedProject.name || state.selectedProject.title) || '').toLocaleLowerCase('es').trim();
+      const selectedProjectUsed = Boolean(projectName && currentMessage.includes(projectName));
+      return {
+        selectedProjectUsed,
+        projectConflict: Boolean(projectName && !selectedProjectUsed),
+        reason: selectedProjectUsed
+          ? 'El mensaje actual menciona el proyecto seleccionado.'
+          : projectName
+            ? 'El mensaje actual no menciona el proyecto seleccionado; se prioriza el mensaje actual.'
+            : 'No hay proyecto seleccionado.'
+      };
     },
 
     getState() {

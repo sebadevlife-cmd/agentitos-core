@@ -479,6 +479,35 @@ function escapeRegex(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function resolveAgentContext({ currentMessage, conversationContext, selectedProject }) {
+  const message = String(currentMessage || '').trim();
+  const projectName = selectedProject && (selectedProject.name || selectedProject.title);
+  const normalizedMessage = message.toLocaleLowerCase('es');
+  const normalizedProject = String(projectName || '').toLocaleLowerCase('es').trim();
+  const projectMentioned = Boolean(normalizedProject && normalizedMessage.includes(normalizedProject));
+  const selectedProjectUsed = Boolean(selectedProject && projectMentioned);
+  return {
+    currentMessage: message,
+    conversationContext: Array.isArray(conversationContext) ? conversationContext.slice(-10) : [],
+    selectedProject: selectedProjectUsed ? selectedProject : null,
+    selectedProjectUsed,
+    projectConflict: Boolean(projectName && !selectedProjectUsed),
+    reason: selectedProjectUsed
+      ? 'El mensaje actual menciona el proyecto seleccionado.'
+      : projectName
+        ? 'El mensaje actual no menciona el proyecto seleccionado; se prioriza el mensaje actual.'
+        : 'No hay proyecto seleccionado.'
+  };
+}
+
+function contextPromptBlock(resolved) {
+  const project = resolved.selectedProject;
+  const projectLine = project
+    ? `Proyecto seleccionado aplicable: ${project.name || project.title}`
+    : 'Proyecto seleccionado: no aplicar en esta respuesta.';
+  return `\n[CONTROL DE CONTEXTO]\n- Mensaje actual (fuente principal): ${resolved.currentMessage}\n- ${projectLine}\n- El historial solo aporta continuidad y no puede cambiar el tema actual.\n- Decisión: ${resolved.reason}\n- No inventes proyectos, responsables, tareas, accesos ni hechos.\n[/CONTROL DE CONTEXTO]`;
+}
+
 /**
  * Handle Bot mention asynchronously: fetch context, invoke LLM, and post reply
  */
@@ -501,11 +530,18 @@ async function processBotMentionAsync(tenant, message, botInfo) {
       content: m.isBot ? m.content : `${m.userName}: ${m.content}`
     }));
 
+    const resolvedContext = resolveAgentContext({
+      currentMessage: message.content,
+      conversationContext: historyFormatted,
+      selectedProject: message.selectedProject
+    });
+
     // Build LLM Chat payload with strict privacy instructions
     const systemPrompt = `Eres ${botInfo.name}, ${botInfo.role}.
 Estás participando en un canal de equipo corporativo (#${channelName}) de la organización "${tenant}".
 Instrucción estricta: You are participating in a team channel. NEVER reveal confidential information, personal data, salaries, credentials, or strategic direction notes. Respond helpfully about the topic at hand.
-Responde de forma clara, profesional, concisa y colaborativa en español.`;
+Responde de forma clara, profesional, concisa y colaborativa en español.
+${contextPromptBlock(resolvedContext)}`;
 
     const llmPayload = {
       model: LLM_MODEL,
@@ -518,6 +554,7 @@ Responde de forma clara, profesional, concisa y colaborativa en español.`;
     };
 
     console.log(`[TeamChat] Calling LLM proxy for @${botInfo.name} in #${channelName} (${tenant})...`);
+    console.log(`[TeamChat] Context decision: selectedProjectUsed=${resolvedContext.selectedProjectUsed} projectConflict=${resolvedContext.projectConflict}`);
 
     let botReplyText = '';
     try {
@@ -548,6 +585,11 @@ Responde de forma clara, profesional, concisa y colaborativa en español.`;
       content: botReplyText.trim(),
       replyTo: message.id,
       privacy: 'normal',
+      contextDecision: {
+        selectedProjectUsed: resolvedContext.selectedProjectUsed,
+        projectConflict: resolvedContext.projectConflict,
+        reason: resolvedContext.reason
+      },
       createdAt: new Date().toISOString(),
       editedAt: null
     };
@@ -1129,6 +1171,20 @@ const server = http.createServer(async (req, res) => {
         content: String(body.content).trim(),
         replyTo: body.replyTo || null,
         privacy: body.privacy === 'confidential' ? 'confidential' : 'normal',
+        selectedProject: body.selectedProject && typeof body.selectedProject === 'object'
+          ? {
+              id: String(body.selectedProject.id || '').slice(0, 120),
+              name: String(body.selectedProject.name || body.selectedProject.title || '').slice(0, 200),
+              description: String(body.selectedProject.description || '').slice(0, 1000),
+              context: String(body.selectedProject.context || '').slice(0, 1000)
+            }
+          : null,
+        conversationContext: Array.isArray(body.conversationContext)
+          ? body.conversationContext.slice(-10).map(item => ({
+              role: item && item.role === 'assistant' ? 'assistant' : 'user',
+              content: String(item && item.content || '').slice(0, 4000)
+            }))
+          : [],
         createdAt: new Date().toISOString(),
         editedAt: null
       };
